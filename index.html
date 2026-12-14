@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petualangan Halal Haram</title>
+<style>
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#075e43,#16a36b);
+  text-align:center;
+  min-height:100vh;
+  padding:18px;
+}
+.game {
+  max-width:450px;
+  margin:20px auto;
+  background:white;
+  color:#174d38;
+  border-radius:24px;
+  padding:22px;
+  box-shadow:0 8px 25px #003b2b80;
+}
+h1 {color:#087c4e}
+.stats {
+  display:flex;
+  justify-content:space-around;
+  background:#e7f6ed;
+  padding:13px;
+  border-radius:14px;
+  font-weight:bold;
+}
+#food {font-size:85px;margin:22px 0 10px}
+#question {font-size:19px;font-weight:bold;margin:15px 0}
+.choices {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.choice {
+  padding:15px 8px;
+  border:2px solid #159768;
+  background:#f1fff6;
+  color:#176344;
+  border-radius:13px;
+  font-size:16px;
+  font-weight:bold;
+}
+.choice.selected {background:#168344;color:white}
+.choice:disabled {opacity:.8}
+.mainbtn {
+  width:100%;
+  padding:15px;
+  margin-top:17px;
+  background:#087c4e;
+  color:white;
+  border:0;
+  border-radius:13px;
+  font-size:17px;
+  font-weight:bold;
+}
+#feedback {font-weight:bold;min-height:28px;margin-top:15px}
+.hidden {display:none}
+</style>
+</head>
+<body>
+
+<div class="game">
+<h1>🌙 PETUALANGAN</h1>
+<h2>HALAL & HARAM</h2>
+<p>Ayo kumpulkan poin dan selesaikan 5 level!</p>
+
+<div class="stats">
+<span>⭐ <b id="score">0</b></span>
+<span>❤️ <b id="lives">3</b></span>
+<span>🏆 <b id="level">1</b>/5</span>
+</div>
+
+<div id="gameArea">
+<div id="food">🍗</div>
+<div id="question"></div>
+<div class="choices" id="choices"></div>
+<div id="feedback"></div>
+<button class="mainbtn" id="next" onclick="nextLevel()">
+Jawab & Lanjut ➜
+</button>
+</div>
+
+<div id="finish" class="hidden">
+<h1>🎉 PERMAINAN SELESAI!</h1>
+<div style="font-size:70px">🏆</div>
+<h2 id="finalScore"></h2>
+<p id="message"></p>
+<button class="mainbtn" onclick="restart()">🔄 Main Lagi</button>
+</div>
+</div>
+
+<script>
+const data = [
+{
+food:"🍖",
+q:"Daging babi termasuk makanan ...",
+options:["A. Halal","B. Haram","C. Mubah","D. Sunnah"],
+answer:1
+},
+{
+food:"🐟",
+q:"Ikan termasuk makanan ...",
+options:["A. Haram","B. Makruh","C. Halal","D. Syubhat"],
+answer:2
+},
+{
+food:"🍷",
+q:"Minuman keras hukumnya ...",
+options:["A. Halal","B. Haram","C. Sunnah","D. Mubah"],
+answer:1
+},
+{
+food:"🌴",
+q:"Kurma merupakan makanan ...",
+options:["A. Halal","B. Haram","C. Makruh","D. Terlarang"],
+answer:0
+},
+{
+food:"🐔",
+q:"Ayam yang disembelih sesuai syariat Islam adalah ...",
+options:["A. Haram","B. Bangkai","C. Halal","D. Terlarang"],
+answer:2
+}
+];
+
+let level = 0;
+let score = 0;
+let lives = 3;
+let selected = -1;
+let answered = false;
+
+function loadGame() {
+  answered = false;
+  selected = -1;
+
+  document.getElementById("score").innerText = score;
+  document.getElementById("lives").innerText = lives;
+  document.getElementById("level").innerText = level + 1;
+  document.getElementById("food").innerText = data[level].food;
+  document.getElementById("question").innerText = data[level].q;
+  document.getElementById("feedback").innerText = "";
+  document.getElementById("next").innerText = "Jawab & Lanjut ➜";
+
+  let html = "";
+  data[level].options.forEach((option, i) => {
+    html += `<button class="choice" onclick="choose(${i})">${option}</button>`;
+  });
+  document.getElementById("choices").innerHTML = html;
+}
+
+function choose(i) {
+  if (answered) return;
+  selected = i;
+
+  document.querySelectorAll(".choice").forEach((btn, index) => {
+    btn.classList.toggle("selected", index === i);
+  });
+}
+
+function nextLevel() {
+  if (answered) {
+    level++;
+    if (level >= data.length || lives <= 0) {
+      finishGame();
+    } else {
+      loadGame();
+    }
+    return;
+  }
+
+  if (selected === -1) {
+    alert("Pilih jawaban terlebih dahulu!");
+    return;
+  }
+
+  answered = true;
+  let buttons = document.querySelectorAll(".choice");
+  buttons.forEach(btn => btn.disabled = true);
+
+  if (selected === data[level].answer) {
+    score += 20;
+    document.getElementById("feedback").innerText =
+      "✅ BENAR! Kamu mendapat 20 poin!";
+  } else {
+    lives--;
+    document.getElementById("feedback").innerText =
+      "❌ SALAH! Jawaban benar: " +
+      data[level].options[data[level].answer];
+  }
+
+  document.getElementById("score").innerText = score;
+  document.getElementById("lives").innerText = lives;
+  document.getElementById("next").innerText = "Lanjut ➜";
+}
+
+function finishGame() {
+  document.getElementById("gameArea").classList.add("hidden");
+  document.getElementById("finish").classList.remove("hidden");
+
+  document.getElementById("finalScore").innerText =
+    "Skor kamu: " + score + " / 100";
+
+  document.getElementById("message").innerText =
+    score >= 80 ? "Hebat! Pengetahuanmu luar biasa! 🌟" :
+    score >= 40 ? "Bagus! Terus belajar ya! 👍" :
+    "Jangan menyerah! Ayo belajar lagi! 💪";
+}
+
+function restart() {
+  level = 0;
+  score = 0;
+  lives = 3;
+
+  document.getElementById("finish").classList.add("hidden");
+  document.getElementById("gameArea").classList.remove("hidden");
+  loadGame();
+}
+
+loadGame();
+</script>
+
+</body>
+</html>
